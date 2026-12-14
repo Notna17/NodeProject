@@ -176,3 +176,17 @@
 Оновив [ADR-індекс](docs/adr/README.md), додав посилання у [project spec](docs/specs/project/spec.md), розширив smoke-тест і зафіксував цей обмін дослівно в [ai/lab1.md](ai/lab1.md). Невказані ризики, мінуси й критерії переоцінки позначив як не визначені тобою; власних причин до рішень не додавав.
 
 Перевірки пройшли: `npm run format:check`, `npm test`, `npm run build`, `git diff --check`. Коміт буде створено з Copilot co-author trailer.
+
+Агент:
+Створив два ADR за твоїми рішеннями:
+
+- [ADR-004 — вибір SQLite](docs/adr/adr-004-sqlite-database.md).
+- [ADR-005 — мінімальний frontend замість CLI](docs/adr/adr-005-minimal-frontend.md).
+
+У документах зафіксував надані тобою мотиви; невказані ризики й критерії переоцінки позначив як не визначені.
+
+Оновив [ADR-індекс](docs/adr/README.md), додав посилання у [project spec](docs/specs/project/spec.md), розширив smoke-тест і записав цю розмову в [ai/lab1.md](ai/lab1.md).
+
+Перевірки пройшли: `npm run format:check`, `npm test`, `npm run build`, `git diff --check`; pre-commit і commit-msg hooks теж пройшли.
+
+Коміт `5142274 docs: add database and frontend ADRs` містить Copilot co-author trailer. Робоче дерево чисте.
