@@ -10,6 +10,8 @@ test('основні артефакти лабораторної існують'
     'docs/specs/labs/lab1-spec-draft.md',
     'docs/audits/lab1-audit.md',
     'docs/adr/README.md',
+    'docs/adr/adr-004-sqlite-database.md',
+    'docs/adr/adr-005-minimal-frontend.md',
     'standarts/spec-standard.md',
     'standarts/templates/adr-template-madr.md',
     'standarts/templates/lab-spec-template.md',
