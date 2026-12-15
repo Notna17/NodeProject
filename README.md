@@ -61,3 +61,5 @@ chore: configure commit hook
 Pre-commit hook перевіряє форматування, smoke-тест і збірку; commit-msg hook перевіряє формат повідомлення.
 
 Кожен коміт, створений агентом, має містити trailer `Co-authored-by: Copilot <198982749+Copilot@users.noreply.github.com>`.
+
+Робочі Markdown-драфти, назви яких закінчуються на `-draft.md`, виключені з форматування й format check через `.prettierignore`; Git hooks тому не блокують їхній commit через стиль.
