@@ -1,6 +1,8 @@
 import { AppError, RequestContext, User } from './types';
 import { hashPassword, issueToken, verifyPassword } from '../auth';
 
+type JsonBody = Record<string, unknown>;
+
 function value(input: unknown, name: string, max: number): string {
   if (typeof input !== 'string' || !input.trim() || input.trim().length > max)
     throw new AppError(400, `Некоректне поле ${name}.`);
@@ -13,7 +15,7 @@ function password(input: unknown): string {
   return input;
 }
 
-export function register(context: RequestContext, body: Record<string, unknown>): string {
+export function register(context: RequestContext, body: JsonBody): string {
   const nickname = value(body.nickname, 'nickname', 40);
   const pass = password(body.password);
   const timezone = body.timezone === undefined ? 'UTC' : value(body.timezone, 'timezone', 100);
@@ -23,16 +25,16 @@ export function register(context: RequestContext, body: Record<string, unknown>)
   } catch {
     throw new AppError(400, 'Некоректне поле timezone.');
   }
-  if (context.store.findUser(nickname)) throw new AppError(409, 'Nickname уже зайнятий.');
-  const user = context.store.createUser(nickname, hashPassword(pass), timezone);
+  if (context.store.findUser(context, nickname)) throw new AppError(409, 'Nickname уже зайнятий.');
+  const user = context.store.createUser(context, nickname, hashPassword(pass), timezone);
   context.log.info('Користувача зареєстровано');
   return issueToken(user);
 }
 
-export function login(context: RequestContext, body: Record<string, unknown>): string {
+export function login(context: RequestContext, body: JsonBody): string {
   const nickname = value(body.nickname, 'nickname', 40);
   const pass = password(body.password);
-  const user = context.store.findUser(nickname);
+  const user = context.store.findUser(context, nickname);
   if (!user || !verifyPassword(pass, user.password_hash))
     throw new AppError(401, 'Невірний nickname або пароль.');
   return issueToken(user);
@@ -52,14 +54,10 @@ export function today(user: User): string {
 export function listHabits(context: RequestContext, user: User) {
   const date = today(user);
   return context.store
-    .listHabits(user.id, date)
+    .listHabits(context, user.id, date)
     .map((habit) => ({ ...habit, completed: habit.last_completion === date }));
 }
 
-export function createHabit(
-  context: RequestContext,
-  user: User,
-  body: Record<string, unknown>,
-): void {
-  context.store.createHabit(user.id, value(body.name, 'name', 250));
+export function createHabit(ctx: RequestContext, user: User, body: JsonBody): void {
+  ctx.store.createHabit(ctx, user.id, value(body.name, 'name', 250));
 }

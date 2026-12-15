@@ -13,17 +13,21 @@ export interface Habit {
 }
 
 export interface Store {
-  findUser(nickname: string): User | undefined;
-  findUserById(id: number): User | undefined;
-  createUser(nickname: string, passwordHash: string, timezone: string): User;
-  listHabits(userId: number, today: string): Habit[];
-  createHabit(userId: number, name: string): void;
-  completeHabit(userId: number, id: number, today: string): boolean;
-  deleteHabit(userId: number, id: number): boolean;
+  findUser(context: RequestLogContext, nickname: string): User | undefined;
+  findUserById(context: RequestLogContext, id: number): User | undefined;
+  createUser(
+    context: RequestLogContext,
+    nickname: string,
+    passwordHash: string,
+    timezone: string,
+  ): User;
+  listHabits(ctx: RequestLogContext, userId: number, today: string): Habit[];
+  createHabit(context: RequestLogContext, userId: number, name: string): void;
+  completeHabit(ctx: RequestLogContext, userId: number, id: number, today: string): boolean;
+  deleteHabit(context: RequestLogContext, userId: number, id: number): boolean;
 }
 
-export interface RequestContext {
-  store: Store;
+export interface RequestLogContext {
   requestId: string;
   log: {
     trace: (message: string) => void;
@@ -33,6 +37,10 @@ export interface RequestContext {
     error: (message: string) => void;
     fatal: (message: string) => void;
   };
+}
+
+export interface RequestContext extends RequestLogContext {
+  store: Store;
 }
 
 export class AppError extends Error {

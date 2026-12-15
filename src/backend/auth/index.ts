@@ -31,7 +31,10 @@ export function authenticate(context: RequestContext, header?: string): User {
   const actual = Buffer.from(signature);
   if (actual.length !== expected.length || !timingSafeEqual(actual, expected))
     throw new AppError(401, 'Необхідно увійти.');
-  const user = context.store.findUserById(Number(Buffer.from(payload, 'base64url').toString()));
+  const user = context.store.findUserById(
+    context,
+    Number(Buffer.from(payload, 'base64url').toString()),
+  );
   if (!user) throw new AppError(401, 'Необхідно увійти.');
   return user;
 }

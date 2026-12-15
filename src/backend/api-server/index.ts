@@ -65,14 +65,14 @@ export function createServer(store: Store) {
   app.post('/api/habits/:id/complete', (request) => {
     const ctx = context(request);
     const user = authenticate(ctx, request.headers.authorization);
-    if (!ctx.store.completeHabit(user.id, id(request), today(user)))
+    if (!ctx.store.completeHabit(ctx, user.id, id(request), today(user)))
       throw new AppError(404, 'Звичку не знайдено або вже виконано.');
     return {};
   });
   app.delete('/api/habits/:id', (request, reply) => {
     const ctx = context(request);
     const user = authenticate(ctx, request.headers.authorization);
-    if (!ctx.store.deleteHabit(user.id, id(request)))
+    if (!ctx.store.deleteHabit(ctx, user.id, id(request)))
       throw new AppError(404, 'Звичку не знайдено.');
     return reply.code(204).send();
   });
