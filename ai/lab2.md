@@ -11,3 +11,13 @@
 Перевірки пройшли: `npm run format:check`, `npm test` і `npm run build`.
 
 Зміни, крім твого драфту, закомічені окремим комітом із Copilot co-author trailer.
+
+Агент:
+Також додав правило про `-draft.md` до основного стандарту специфікацій, щоб воно зберігалося для наступних робіт. Драфт користувача залишився staged і не входив до жодного з моїх комітів.
+
+Агент:
+Не читав і не змінював твій драфт. Правило [`**/*-draft.md`](.prettierignore) виключає такі файли з Prettier; `npm run format:check`, `npm test` і `npm run build` пройшли.
+
+Коміт `5ce2c77 chore: exclude spec drafts from prettier checks` містить Prettier ignore, README, [lab-spec template](standarts/templates/lab-spec-template.md), verification checklist і початковий журнал, але не твій драфт.
+
+Додав правило також до [стандарту spec](standarts/spec-standard.md), але ти скасував наступний комітний виклик. Ця остання правка та доповнення журналу залишаються незакоміченими; твій драфт залишився staged і поза моїм комітом.
