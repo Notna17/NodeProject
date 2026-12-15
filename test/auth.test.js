@@ -28,7 +28,7 @@ test('hashPassword and verifyPassword accept the matching password', () => {
   const hash = hashPassword('secret');
   assert.match(hash, /^[a-f0-9]{32}:[a-f0-9]{128}$/);
   assert.equal(verifyPassword('secret', hash), true);
-  assert.equal(verifyPassword('wrong', hash), false);
+  assert.equal(verifyPassword('secret', `${hash}:extra`), false);
 });
 
 test('verifyPassword rejects malformed hashes', () => {
@@ -36,6 +36,11 @@ test('verifyPassword rejects malformed hashes', () => {
   assert.equal(verifyPassword('secret', 'salt-only'), false);
   assert.equal(verifyPassword('secret', ':value'), false);
   assert.equal(verifyPassword('secret', 'salt:'), false);
+  assert.equal(
+    verifyPassword('secret', 'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz:' + '0'.repeat(128)),
+    false,
+  );
+  assert.equal(verifyPassword('secret', '0'.repeat(32) + ':' + 'zz'), false);
 });
 
 test('issueToken and authenticate accept a valid signed bearer token', () => {
@@ -61,7 +66,10 @@ test('authenticate rejects missing or malformed authorization headers', () => {
   ]) {
     assert.throws(
       () => authenticate(ctx, header),
-      (error) => error instanceof AppError && error.statusCode === 401,
+      (error) =>
+        error instanceof AppError &&
+        error.statusCode === 401 &&
+        error.message === 'Необхідно увійти.',
     );
   }
 });
@@ -74,7 +82,10 @@ test('authenticate rejects a tampered signature', () => {
 
   assert.throws(
     () => authenticate(ctx, `Bearer ${payload}.invalid`),
-    (error) => error instanceof AppError && error.statusCode === 401,
+    (error) =>
+      error instanceof AppError &&
+      error.statusCode === 401 &&
+      error.message === 'Необхідно увійти.',
   );
 });
 
@@ -84,6 +95,9 @@ test('authenticate rejects a validly signed token for a missing user', () => {
 
   assert.throws(
     () => authenticate(ctx, `Bearer ${token}`),
-    (error) => error instanceof AppError && error.statusCode === 401,
+    (error) =>
+      error instanceof AppError &&
+      error.statusCode === 401 &&
+      error.message === 'Необхідно увійти.',
   );
 });

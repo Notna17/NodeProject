@@ -10,8 +10,10 @@ export function hashPassword(password: string): string {
 }
 
 export function verifyPassword(password: string, hash: string): boolean {
-  const [salt, value] = hash.split(':');
-  if (!salt || !value) return false;
+  const parts = hash.split(':');
+  if (parts.length !== 2) return false;
+  const [salt, value] = parts;
+  if (!/^[0-9a-f]{32}$/.test(salt) || !/^[0-9a-f]{128}$/.test(value)) return false;
   const expected = Buffer.from(value, 'hex');
   const actual = scryptSync(password, Buffer.from(salt, 'hex'), 64);
   return actual.length === expected.length && timingSafeEqual(actual, expected);

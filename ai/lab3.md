@@ -174,7 +174,7 @@ Baseline перевірився: поточний smoke-тест і збірка
 Під час встановлення окремого `@stryker-mutator/command-runner` npm повернув E404: такого пакета немає в реєстрі. Не встановлюю заміну без перевірки сумісності й перевіряю, чи встроєний Stryker core підтримує `testRunner: "command"`.
 
 Агент:
-Додано unit-тести auth і logic, SQLite integration-тести та Fastify/API e2e-тести. Unit набори пройшли 11 тестів, integration — 4, e2e — усі сценарії у наборі. Node coverage показав 100% рядкового покриття auth-модуля. Тепер запускаю Stryker для всього auth-модуля.
+Додано unit-тести auth і logic, SQLite integration-тести та Fastify/API e2e-тести. Unit набори пройшли 11 тестів, integration — 4, e2e — усі сценарії у наборі. Node coverage показав 100% рядкового покриття auth-модуля. Тепер запускаю Stryker для всього auth-модулю.
 
 Агент:
 Перший запуск мутаційного script показав, що у Stryker 10.1.1 конфіг передається позиційним аргументом, а не `--config-file`. Виправляю script на `stryker run stryker.conf.json` і повторюю прогон.
@@ -190,3 +190,27 @@ Baseline перевірився: поточний smoke-тест і збірка
 
 Агент:
 Перед комітом поточного стану проходять `npm run format:check`, `npm test`, `npm run build`, unit-, integration- і e2e-script. Stryker-прогін також завершився: 53 мутанти, 47 killed, 6 survived, mutation score 88.68%. Тепер комічу тестову інфраструктуру, звіт мутацій і audit окремим логічним комітом; реалізацію дефекту й strengthening-тест не включаю.
+
+Агент:
+Створено коміт `6e3b961e31e328d358bb18db5b18796971915914 test: add lab 3 test suites and mutation report` з trailer `Co-authored-by: Copilot <198982749+Copilot@users.noreply.github.com>`. Робоче дерево чисте.
+
+Користувач:
+Виправити і посилити тести
+
+Користувач:
+Посилюй тести
+
+Агент:
+У наступному коміті виправляю parse/формат password hash у auth-модулі й додаю regression-тест для `${hash}:extra`, а також точні перевірки 401-повідомлень та інших посилених auth-випадків.
+
+Агент:
+Виправлення й strengthened unit-тести проходять, auth-модуль показує 100% рядкового покриття. Запускаю повторний Stryker-прогін, щоб оновити класифікацію mutants після посилення тестів.
+
+Агент:
+Повторний Stryker-прогін завершився: 65 мутантів, 54 killed, 11 survived, mutation score 83.08%. Створено `docs/tests/02-mutation-report.md`; усі survivors класифіковано як прогалини тестів або еквівалентні мутації.
+
+Агент:
+Запущено `npm run test:all`; вона збирає TypeScript, запускає всі node:test набори, потім повторно запускає Stryker у єдиному повному прогоні.
+
+Агент:
+Повний `npm run test:all` завершився з exit code 0: build пройшов, `node --test` показав 19 pass, Stryker повторно створив 65 mutantів із 54 killed і 11 survived. Сирий JSON-звіт оновлено в `reports/mutation/mutation.json`; класифікація збережена у звіті №2.

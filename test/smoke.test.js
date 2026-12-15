@@ -16,6 +16,7 @@ test('основні артефакти лабораторної існують'
     'docs/audits/lab3-audit.md',
     'docs/specs/labs/lab3-spec.md',
     'docs/tests/01-mutation-report.md',
+    'docs/tests/02-mutation-report.md',
     'docs/adr/README.md',
     'docs/adr/adr-004-sqlite-database.md',
     'docs/adr/adr-005-minimal-frontend.md',
