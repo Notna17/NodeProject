@@ -2,4 +2,4 @@
 
 Backend-модуль HTTP API: приймання запитів від frontend, передача даних модулям застосунку та формування JSON-відповідей і HTTP-статусів.
 
-Заглушка модуля; вихідного коду тут наразі немає.
+Модуль створює Fastify API, обслуговує frontend assets, реєструє маршрути, request-scoped logging context і глобальні JSON error handlers.

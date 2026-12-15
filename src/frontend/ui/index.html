@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f6f7f2" />
+    <title>DailyHabit — маленькі кроки щодня</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="DailyHabit — на початок">
+          <span class="brand-mark" aria-hidden="true">✳</span
+          ><span>daily<span class="brand-accent">habit</span><span class="brand-dot">.</span></span>
+        </a>
+        <span class="topbar-note">ПРОСТІР ДЛЯ ТВОЇХ ЗВИЧОК</span>
+        <button id="logout" class="button button-quiet" type="button" hidden>
+          Вийти <span aria-hidden="true">↗</span>
+        </button>
+      </header>
+
+      <main>
+        <section id="auth-view" class="auth-layout" aria-labelledby="welcome-title">
+          <div class="intro">
+            <div class="eyebrow"><span class="eyebrow-dot"></span> ПОЧНИ З МАЛЕНЬКОГО</div>
+            <h1 id="welcome-title">Трохи краще.<br /><em>Щодня.</em></h1>
+            <p class="intro-copy">
+              Великі зміни починаються з маленьких дій. Створюй звички та знаходь час для важливого.
+            </p>
+            <div class="intro-decoration" aria-hidden="true">
+              <span>✳</span><span>ОДИН ДЕНЬ<br />ЗА РАЗ</span>
+            </div>
+          </div>
+
+          <div class="auth-card">
+            <div class="card-heading">
+              <span class="card-icon" aria-hidden="true">✳</span><span>ТВІЙ ПРОСТІР</span>
+            </div>
+            <h2 id="auth-title">Раді бачити знову</h2>
+            <p id="auth-description" class="muted">Увійди, щоб продовжити свій шлях.</p>
+            <div class="auth-switch" role="group" aria-label="Режим авторизації">
+              <button id="login-tab" type="button" class="switch-button active" aria-pressed="true">
+                Увійти
+              </button>
+              <button id="register-tab" type="button" class="switch-button" aria-pressed="false">
+                Реєстрація
+              </button>
+            </div>
+            <form id="auth-form" novalidate>
+              <label for="nickname">Нікнейм</label>
+              <input
+                id="nickname"
+                name="nickname"
+                type="text"
+                autocomplete="username"
+                maxlength="40"
+                required
+                placeholder="Твій нікнейм"
+                aria-describedby="auth-error"
+              />
+              <label for="password">Пароль</label>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                required
+                placeholder="Твій пароль"
+                aria-describedby="auth-error"
+              />
+              <div id="timezone-field" hidden>
+                <label for="timezone">Часовий пояс</label>
+                <input
+                  id="timezone"
+                  name="timezone"
+                  type="text"
+                  list="timezones"
+                  value="UTC"
+                  autocomplete="off"
+                  aria-describedby="timezone-help auth-error"
+                />
+                <datalist id="timezones"><option value="UTC"></option></datalist>
+                <p id="timezone-help" class="field-hint">
+                  Обери або введи IANA timezone, наприклад Europe/Kyiv.
+                </p>
+              </div>
+              <p id="auth-error" class="message error" role="alert" hidden></p>
+              <button id="auth-submit" class="button button-primary button-wide" type="submit">
+                Увійти <span aria-hidden="true">→</span>
+              </button>
+            </form>
+            <p class="privacy-note">
+              <span aria-hidden="true">✳</span> Твоя сесія діє лише до оновлення сторінки.
+            </p>
+          </div>
+        </section>
+
+        <section id="habits-view" class="habits-layout" aria-labelledby="habits-title" hidden>
+          <div class="dashboard-heading">
+            <div>
+              <div class="eyebrow"><span class="eyebrow-dot"></span> ТВІЙ ПРОСТІР</div>
+              <h1 id="habits-title" tabindex="-1">Мої <em>звички.</em></h1>
+              <p class="muted dashboard-copy">Маленькі кроки, які мають значення.</p>
+            </div>
+            <div class="dashboard-stamp" aria-hidden="true">
+              БУДЬ ДОБРИМ<br />ДО СЕБЕ <span>✳</span>
+            </div>
+          </div>
+          <div class="dashboard-grid">
+            <div class="list-panel">
+              <div class="section-heading">
+                <div>
+                  <span class="section-number">01 / ЩОДНЯ</span>
+                  <h2>Твій список</h2>
+                </div>
+                <span id="habit-count" class="count-badge">0 звичок</span>
+              </div>
+              <p id="habits-error" class="message error" role="alert" hidden></p>
+              <p id="habits-status" class="sr-only" role="status" aria-live="polite"></p>
+              <div id="loading" class="empty-state" hidden>Завантажуємо звички…</div>
+              <div id="empty-state" class="empty-state" hidden>
+                <span class="empty-icon" aria-hidden="true">✳</span>
+                <h3>Тут починаються зміни</h3>
+                <p>Додай свою першу звичку та рухайся у власному темпі.</p>
+              </div>
+              <ul id="habit-list" class="habit-list" aria-label="Список звичок"></ul>
+              <button id="retry" class="button button-secondary" type="button" hidden>
+                Спробувати ще раз
+              </button>
+            </div>
+            <aside class="add-panel" aria-labelledby="add-title">
+              <span class="section-number">02 / НОВИЙ ПОЧАТОК</span>
+              <div class="add-icon" aria-hidden="true">↗</div>
+              <h2 id="add-title">Щось нове?</h2>
+              <p>Одна маленька дія — вже хороший початок.</p>
+              <form id="habit-form" novalidate>
+                <label for="habit-name">Назва звички</label>
+                <input
+                  id="habit-name"
+                  name="name"
+                  type="text"
+                  maxlength="250"
+                  required
+                  placeholder="Наприклад, пити воду"
+                  aria-describedby="habit-help habit-error"
+                />
+                <p id="habit-help" class="field-hint">
+                  До 250 символів. Назви можуть повторюватися.
+                </p>
+                <p id="habit-error" class="message error" role="alert" hidden></p>
+                <button id="add-submit" class="button button-primary button-wide" type="submit">
+                  Додати звичку <span aria-hidden="true">＋</span>
+                </button>
+              </form>
+            </aside>
+          </div>
+        </section>
+      </main>
+      <footer>
+        <span>DAILYHABIT © ТВОЇ МАЛЕНЬКІ КРОКИ</span
+        ><span>ЗРОБЛЕНО ДЛЯ ТЕБЕ <span aria-hidden="true">✳</span></span>
+      </footer>
+    </div>
+  </body>
+</html>
