@@ -214,3 +214,6 @@ Baseline перевірився: поточний smoke-тест і збірка
 
 Агент:
 Повний `npm run test:all` завершився з exit code 0: build пройшов, `node --test` показав 19 pass, Stryker повторно створив 65 mutantів із 54 killed і 11 survived. Сирий JSON-звіт оновлено в `reports/mutation/mutation.json`; класифікація збережена у звіті №2.
+
+Агент:
+Створено коміт `0fe9f3905a7697b62849b16287860b5039639c62 fix: validate password hashes and strengthen auth tests` з trailer `Co-authored-by: Copilot <198982749+Copilot@users.noreply.github.com>`. Робоче дерево чисте.
