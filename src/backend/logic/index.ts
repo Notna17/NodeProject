@@ -1,0 +1,65 @@
+import { AppError, RequestContext, User } from './types';
+import { hashPassword, issueToken, verifyPassword } from '../auth';
+
+function value(input: unknown, name: string, max: number): string {
+  if (typeof input !== 'string' || !input.trim() || input.trim().length > max)
+    throw new AppError(400, `Некоректне поле ${name}.`);
+  return input.trim();
+}
+
+function password(input: unknown): string {
+  if (typeof input !== 'string' || !input.length)
+    throw new AppError(400, 'Некоректне поле password.');
+  return input;
+}
+
+export function register(context: RequestContext, body: Record<string, unknown>): string {
+  const nickname = value(body.nickname, 'nickname', 40);
+  const pass = password(body.password);
+  const timezone = body.timezone === undefined ? 'UTC' : value(body.timezone, 'timezone', 100);
+  try {
+    if (/^[+-]/.test(timezone)) throw new Error('offset');
+    new Intl.DateTimeFormat('en', { timeZone: timezone });
+  } catch {
+    throw new AppError(400, 'Некоректне поле timezone.');
+  }
+  if (context.store.findUser(nickname)) throw new AppError(409, 'Nickname уже зайнятий.');
+  const user = context.store.createUser(nickname, hashPassword(pass), timezone);
+  context.log.info('Користувача зареєстровано');
+  return issueToken(user);
+}
+
+export function login(context: RequestContext, body: Record<string, unknown>): string {
+  const nickname = value(body.nickname, 'nickname', 40);
+  const pass = password(body.password);
+  const user = context.store.findUser(nickname);
+  if (!user || !verifyPassword(pass, user.password_hash))
+    throw new AppError(401, 'Невірний nickname або пароль.');
+  return issueToken(user);
+}
+
+export function today(user: User): string {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: user.timezone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date());
+  const part = (type: string) => parts.find((p) => p.type === type)?.value;
+  return `${part('year')}-${part('month')}-${part('day')}`;
+}
+
+export function listHabits(context: RequestContext, user: User) {
+  const date = today(user);
+  return context.store
+    .listHabits(user.id, date)
+    .map((habit) => ({ ...habit, completed: habit.last_completion === date }));
+}
+
+export function createHabit(
+  context: RequestContext,
+  user: User,
+  body: Record<string, unknown>,
+): void {
+  context.store.createHabit(user.id, value(body.name, 'name', 250));
+}

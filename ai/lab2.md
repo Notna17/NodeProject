@@ -125,3 +125,47 @@ ADR щодо ORM: вважаю, що Призма це лишня залежнс
 Створив [специфікацію лабораторної №2](docs/specs/labs/lab2-spec.md) за шаблоном. Додаткових уточнень наразі немає.
 
 Закомітив специфікацію, ADR і журнал. Форматування, наявний smoke-тест і збірка пройшли. Код застосунку не змінював.
+
+Користувач:
+Можеш реалізовувати лабораторну роботу згідно спек. При виникнені питань кажи
+
+Агент запитав:
+
+Чинний тест вимагає README-заглушки без коду в усіх шести модулях. Це суперечить вимозі реалізувати застосунок саме в цих каталогах.
+
+Чи дозволяєш залишити smoke-тест і перевірки файлів, але прибрати вимогу, що каталоги модулів містять лише README?
+
+Користувач відповів:
+
+Так, адаптувати тест
+
+Агент:
+Реалізував проміжний статичний прототип, потім замінив сховище SQLite, додав Fastify, власний tagged SQL, `RequestContext`, request ID та ізоляцію файлів БД. Оновив README, project spec і lab spec; додав audit. Перевірив smoke, build, базові API-сценарії й тимчасову SQLite-базу. Робочі файли БД у Git не додаються.
+
+Агент:
+Реалізацію лабораторної виконано: додано Fastify API та frontend, SQLite зі створенням файла окремою командою, tagged SQL і `foreign_keys = ON`, request-scoped logging з UUID та глобальну обробку помилок. Локальні бази розділяються за Git-гілкою, сервер за замовчуванням слухає вільний loopback-порт.
+
+Оновлено README, project/lab specs, module READMEs і звіт аудиту. Smoke-тест залишено, його застарілу перевірку «лише README» прибрано за дозволом користувача.
+
+На Node.js 26.15.0 пройшли `npm run format:check`, `npm test`, `npm run build` і `git diff --check`. Додатково перевірено базові API-сценарії, SQLite fail-first та ініціалізацію, persistence, ізоляцію користувачів, зовнішні ключі й request ID на всіх рівнях логування.
+
+Зміни залишені незакоміченими для перегляду.
+
+Агент:
+Реалізацію Lab 2 завершив. Додано Fastify API та frontend, SQLite зі створенням файла окремою командою, tagged SQL із зовнішніми ключами, `RequestContext` з request ID і глобальний обробник помилок. Локальні бази розділяються за Git-гілкою; сервер слухає вільний loopback-порт.
+
+Оновлено README, project/lab specs, module READMEs і звіт аудиту. Smoke-тест збережено та адаптовано за твоїм дозволом. Перевірки на Node.js 26.15.0 пройшли: `npm run format:check`, `npm test`, `npm run build`, `git diff --check`; також пройшли ручні перевірки API і SQLite.
+
+Зміни залишив незакоміченими для перегляду. Коміт не створював.
+
+Користувач:
+Можеш усе комітити
+
+Мені цікаво, де деякі пункти з спеку лабораторної. Наприклад, де реалізований глобальний обробник помилок, чому на фронті все одно усе у try-catch. Де контекст створюється і де логгер? Скажи мені файли, щоб я міг перевірити
+
+Агент:
+Закомітив усі зміни комітом `feat: implement lab 2 application` з Copilot co-author trailer.
+
+Глобальний Fastify error handler і handler для 404 розміщені в [src/backend/api-server/index.ts](src/backend/api-server/index.ts#L26-L43). Request ID створюється Fastify, per-request `RequestContext` формується в `context(request)`, а logger — `request.log`; рівень Fastify встановлено в `trace` у [src/backend/api-server/index.ts](src/backend/api-server/index.ts#L10-L14). Типи контексту й рівнів логування визначені в [src/backend/logic/types.ts](src/backend/logic/types.ts#L20-L34).
+
+Frontend `try/catch` не замінюють серверний global handler: вони ловлять відхилені HTTP-запити в браузері, показують повідомлення, а `finally` повертає UI зі стану очікування. Вони стоять на async UI-операціях у [src/frontend/ui/app.js](src/frontend/ui/app.js#L99-L119), [src/frontend/ui/app.js](src/frontend/ui/app.js#L188-L209), [src/frontend/ui/app.js](src/frontend/ui/app.js#L219-L229), на мережевому виклику й читанні JSON у [src/frontend/api-client/client.js](src/frontend/api-client/client.js#L18-L37), а також обгортають перевірку timezone через `Intl` у [src/frontend/ui/app.js](src/frontend/ui/app.js#L54-L62). Це не `try/catch` у кожній функції.
