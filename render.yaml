@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: dailyhabit
+    runtime: node
+    plan: free
+    branch: main
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    autoDeploy: false
+    envVars:
+      - key: DATABASE_PATH
+        value: /tmp/dailyhabit.sqlite
+      - key: DATABASE_BRANCH
+        value: production
+      - key: NODE_ENV
+        value: production

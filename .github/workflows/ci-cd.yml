@@ -1,0 +1,181 @@
+name: CI and CD
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-cd-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    name: Required checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Check workflow and Render YAML formatting
+        run: npx prettier --check .github/workflows/ci-cd.yml render.yaml
+
+      - name: Build
+        run: npm run build
+
+      - name: Run existing tests
+        run: npm test
+
+      - name: Validate every commit message
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: npx commitlint --from "$BASE_SHA" --to "$HEAD_SHA" --verbose
+
+  staging:
+    name: Ephemeral staging
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: checks
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_PATH: ${{ runner.temp }}/lab4-${{ github.run_id }}/staging.sqlite
+      DATABASE_BRANCH: staging
+      DEPLOY_ENV: staging
+      PORT: '4173'
+      RENDER_GIT_COMMIT: ${{ github.sha }}
+    steps:
+      - name: Checkout deployed commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build verified commit
+        run: npm run build
+
+      - name: Create temporary database file
+        run: npm run db:init
+
+      - name: Apply schema migrations
+        run: npm run db:migrate
+
+      - name: Create database indexes
+        run: npm run db:indexes
+
+      - name: Start staging application and verify readiness
+        shell: bash
+        run: |
+          mkdir -p "$(dirname "$DATABASE_PATH")"
+          node dist/index.js > "$RUNNER_TEMP/lab4-${GITHUB_RUN_ID}/server.log" 2>&1 &
+          echo "$!" > "$RUNNER_TEMP/lab4-${GITHUB_RUN_ID}/server.pid"
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent --show-error "http://127.0.0.1:${PORT}/version" > "$RUNNER_TEMP/lab4-${GITHUB_RUN_ID}/version.txt"; then
+              if grep -Fxq "$GITHUB_SHA" "$RUNNER_TEMP/lab4-${GITHUB_RUN_ID}/version.txt"; then
+                echo "Staging app is ready for $GITHUB_SHA."
+                exit 0
+              fi
+            fi
+            if ! kill -0 "$(cat "$RUNNER_TEMP/lab4-${GITHUB_RUN_ID}/server.pid")" 2>/dev/null; then
+              cat "$RUNNER_TEMP/lab4-${GITHUB_RUN_ID}/server.log"
+              echo 'Staging app exited before becoming ready.' >&2
+              exit 1
+            fi
+            sleep 2
+          done
+          cat "$RUNNER_TEMP/lab4-${GITHUB_RUN_ID}/server.log"
+          echo 'Staging app did not become ready before timeout.' >&2
+          exit 1
+
+      - name: Seed random staging data
+        run: npm run db:seed:staging
+
+      - name: Stop app and remove temporary database
+        if: always()
+        shell: bash
+        run: |
+          pid_file="$RUNNER_TEMP/lab4-${GITHUB_RUN_ID}/server.pid"
+          if [[ -f "$pid_file" ]]; then
+            kill "$(cat "$pid_file")" 2>/dev/null || true
+          fi
+          rm -rf "$RUNNER_TEMP/lab4-${GITHUB_RUN_ID}"
+
+  deploy-production:
+    name: Deploy production
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [checks, staging]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Trigger Render deploy for verified commit
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+          RENDER_PRODUCTION_URL: ${{ vars.RENDER_PRODUCTION_URL }}
+        shell: bash
+        run: |
+          if [[ -z "$RENDER_DEPLOY_HOOK_URL" ]]; then
+            echo 'Missing GitHub Actions secret RENDER_DEPLOY_HOOK_URL.' >&2
+            exit 1
+          fi
+          if [[ -z "$RENDER_PRODUCTION_URL" ]]; then
+            echo 'Missing GitHub Actions variable RENDER_PRODUCTION_URL.' >&2
+            exit 1
+          fi
+          separator='?'
+          if [[ "$RENDER_DEPLOY_HOOK_URL" == *\?* ]]; then
+            separator='&'
+          fi
+          curl --fail --silent --show-error --request POST \
+            "${RENDER_DEPLOY_HOOK_URL}${separator}ref=${GITHUB_SHA}"
+
+      - name: Wait for the verified commit to receive production traffic
+        env:
+          RENDER_PRODUCTION_URL: ${{ vars.RENDER_PRODUCTION_URL }}
+        shell: bash
+        run: |
+          if [[ -z "$RENDER_PRODUCTION_URL" ]]; then
+            echo 'Missing GitHub Actions variable RENDER_PRODUCTION_URL.' >&2
+            exit 1
+          fi
+          for attempt in $(seq 1 90); do
+            deployed_sha=$(curl --fail --silent --show-error --max-time 10 \
+              "${RENDER_PRODUCTION_URL%/}/version" 2>/dev/null || true)
+            if [[ "$deployed_sha" == "$GITHUB_SHA" ]]; then
+              echo "Production is serving verified commit $GITHUB_SHA."
+              exit 0
+            fi
+            echo "Waiting for production readiness ($attempt/90)."
+            sleep 10
+          done
+          echo "Production did not activate expected SHA $GITHUB_SHA before timeout." >&2
+          exit 1

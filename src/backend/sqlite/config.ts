@@ -7,9 +7,14 @@ export function databasePath(): string {
   if (existsSync('.env')) process.loadEnvFile('.env');
   const configured = process.env.DATABASE_PATH;
   if (!configured) throw new Error('Вкажіть DATABASE_PATH у середовищі або .env.');
-  const branch = execFileSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], {
-    encoding: 'utf8',
-  }).trim();
+  const branch =
+    process.env.DATABASE_BRANCH ||
+    process.env.RENDER_GIT_BRANCH ||
+    process.env.GITHUB_HEAD_REF ||
+    process.env.GITHUB_REF_NAME ||
+    execFileSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], {
+      encoding: 'utf8',
+    }).trim();
   const suffix = createHash('sha256').update(branch).digest('hex').slice(0, 12);
   const path = resolve(configured);
   const extension = extname(path);

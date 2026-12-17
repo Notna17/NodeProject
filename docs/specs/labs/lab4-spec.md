@@ -6,6 +6,7 @@
 - Дата: 2026-12-17
 - Власник вимог: користувач
 - Статус: узгоджено для реалізації
+- Стан реалізації: локальна реалізація та перевірки пройшли; GitHub branch protection і Render deploy очікують зовнішнього налаштування.
 - Project spec: `docs/specs/project/spec.md`
 - Вихідний драфт: `docs/specs/labs/lab4-spec-draft.md`
 - DoD лабораторної: `standarts/dod/lab-dod.md`
@@ -258,7 +259,7 @@ Production має залишатися доступним під час прог
 
 ## Результат аудиту
 
-Під час створення спеки аудит ще не виконаний. Після реалізації створити `docs/audits/lab4-audit.md`, перевірити workflow, branch protection, Render configuration, secret handling, startup DB steps, `/version`, acceptance criteria та задокументувати top-3 невідповідності або підтвердити їх відсутність. Не позначати невиконані cloud/Render перевірки як пройдені.
+Аудит реалізації записано у `docs/audits/lab4-audit.md`. Локально пройшли format, YAML formatting, build, 22 тести, diff check і staging DB setup/migration/index/seed sequence. GitHub Actions hosted workflow, branch protection, Render Blueprint/deploy hook, Blue-Green rollout і зовнішній `/version` ще не перевірені. Аудит позначає ці cloud кроки як blockers, не як успішні перевірки.
 
 Критичний відомий ризик, прийнятий власником вимог: Render Free не надає persistent disk; SQLite дані на локальній файловій системі можуть зникнути після restart/redeploy/spin-down. У разі вимоги збереження production даних рішення потрібно переглянути окремо, але це не блокує цю лабораторну.
 

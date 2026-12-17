@@ -4,7 +4,12 @@ const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
 
-const { initializeDatabase, openStore } = require('../dist/backend/sqlite');
+const {
+  createIndexes,
+  initializeDatabase,
+  migrateDatabase,
+  openStore,
+} = require('../dist/backend/sqlite');
 
 const logger = {
   trace() {},
@@ -19,6 +24,8 @@ function withTemporaryStore(t) {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'daily-habit-'));
   const databasePath = path.join(directory, 'test.sqlite');
   initializeDatabase(databasePath);
+  migrateDatabase(databasePath);
+  createIndexes(databasePath);
   const store = openStore(databasePath);
   const context = { requestId: 'sqlite-test', log: logger, store };
 
@@ -30,7 +37,7 @@ function withTemporaryStore(t) {
   return { store, context, directory, databasePath };
 }
 
-test('openStore initializes and isolates owner data in a temporary SQLite database', (t) => {
+test('database setup initializes the store and isolates owner data', (t) => {
   const { store, context } = withTemporaryStore(t);
   const alice = store.createUser(context, 'alice', 'alice-hash', 'UTC');
   const bob = store.createUser(context, 'bob', 'bob-hash', 'UTC');
