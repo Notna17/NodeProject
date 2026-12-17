@@ -8,3 +8,4 @@ ADR-записи створюються лише за прямою вказів�
 - [ADR-005: Мінімальний frontend замість CLI](adr-005-minimal-frontend.md)
 - [ADR-006: RequestContext для передавання залежностей](adr-006-request-context.md)
 - [ADR-007: Робота з базою даних без ORM](adr-007-without-orm.md)
+- [ADR-008: E2E-тестування без браузерної залежності](adr-008-e2e-testing-without-browser-dependency.md)

@@ -49,7 +49,20 @@ DailyHabit — веб-застосунок для щоденного трекі�
 npm run format:check
 npm test
 npm run build
+npm run test:unit
+npm run test:integration
+npm run test:e2e
+npm run test:coverage
+npm run test:mutation
+npm run test:all
 ```
+
+- `npm run test:unit` збирає TypeScript і запускає unit-тести auth та прикладної логіки.
+- `npm run test:integration` збирає TypeScript і перевіряє SQLite-модуль на окремій тимчасовій БД.
+- `npm run test:e2e` збирає TypeScript і перевіряє повний HTTP/API workflow через Fastify і тимчасову SQLite БД.
+- `npm run test:coverage` запускає unit-тести з вбудованим Node coverage; auth-модуль має досягати щонайменше 90% рядкового покриття.
+- `npm run test:mutation` запускає відтворюваний Stryker-прогін для всього `src/backend/auth/index.ts` і створює сирий JSON-звіт у `reports/mutation/mutation.json`.
+- `npm run test:all` збирає свіжий `dist`, запускає всі звичайні тестові набори і потім Stryker-мутації. Тимчасові БД створюються та видаляються наборами тестів; raw reports і тимчасова `.stryker-tmp` директорія не комітяться.
 
 ## Git commits
 

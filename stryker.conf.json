@@ -1,0 +1,17 @@
+{
+  "packageManager": "npm",
+  "testRunner": "command",
+  "commandRunner": {
+    "command": "npm run build && node --test test/auth.test.js"
+  },
+  "mutate": ["src/backend/auth/index.ts"],
+  "coverageAnalysis": "off",
+  "concurrency": 2,
+  "timeoutMS": 60000,
+  "reporters": ["clear-text", "json"],
+  "thresholds": {
+    "high": 100,
+    "low": 100,
+    "break": null
+  }
+}
