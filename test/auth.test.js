@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const { scryptSync } = require('node:crypto');
 const test = require('node:test');
 
 const { authenticate, hashPassword, issueToken, verifyPassword } = require('../dist/backend/auth');
@@ -28,7 +29,41 @@ test('hashPassword and verifyPassword accept the matching password', () => {
   const hash = hashPassword('secret');
   assert.match(hash, /^[a-f0-9]{32}:[a-f0-9]{128}$/);
   assert.equal(verifyPassword('secret', hash), true);
+  assert.equal(verifyPassword('wrong password', hash), false);
   assert.equal(verifyPassword('secret', `${hash}:extra`), false);
+});
+
+test('verifyPassword rejects invalid salt independently of a matching digest', () => {
+  const salt = 'ab'.repeat(16);
+  const invalidSalts = [
+    salt.slice(0, -2),
+    `${salt}00`,
+    `g${salt}`,
+    `${salt}g`,
+    `A${salt.slice(1)}`,
+  ];
+
+  for (const invalidSalt of invalidSalts) {
+    // Even if hex decoding accepts or truncates the salt, its digest must not authenticate.
+    const digest = scryptSync('secret', Buffer.from(invalidSalt, 'hex'), 64).toString('hex');
+    assert.equal(verifyPassword('secret', `${invalidSalt}:${digest}`), false, invalidSalt);
+  }
+});
+
+test('verifyPassword rejects invalid digest independently of a valid salt', () => {
+  const [salt, digest] = hashPassword('secret').split(':');
+  const invalidDigests = [
+    digest.slice(0, -2),
+    `${digest}00`,
+    `${digest}0`,
+    `${digest}g`,
+    `g${digest}`,
+    `A${digest.slice(1)}`,
+  ];
+
+  for (const invalidDigest of invalidDigests) {
+    assert.equal(verifyPassword('secret', `${salt}:${invalidDigest}`), false, invalidDigest);
+  }
 });
 
 test('verifyPassword rejects malformed hashes', () => {
@@ -60,6 +95,7 @@ test('authenticate rejects missing or malformed authorization headers', () => {
     undefined,
     '',
     'Basic abc',
+    `Basic  ${token}`,
     'Bearer',
     'Bearer abc',
     `Bearer ${token}.extra`,

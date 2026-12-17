@@ -217,3 +217,13 @@ Baseline перевірився: поточний smoke-тест і збірка
 
 Агент:
 Створено коміт `0fe9f3905a7697b62849b16287860b5039639c62 fix: validate password hashes and strengthen auth tests` з trailer `Co-authored-by: Copilot <198982749+Copilot@users.noreply.github.com>`. Робоче дерево чисте.
+
+Користувач:
+Посиль тести у другому репорті мутацій, відредагуй аудит за потреби. Новий запуск мутаційних тестів можеш уникнути, лише звичайні запусти
+
+Агент:
+Посилено auth-тести, оновлено [мутаційний звіт](docs/tests/02-mutation-report.md) та [аудит](docs/audits/lab3-audit.md).
+
+Збірка й усі 21 звичайний тест пройшли. Мутаційний прогін не повторювався; новий mutation score невідомий.
+
+Зміни закомічено: `test: strengthen auth mutation regressions`.
