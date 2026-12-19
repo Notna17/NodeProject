@@ -117,3 +117,13 @@ Out of scope: Нова бізнес-логіка, кілька бібліоте�
 ## Відповідь користувача 5
 
 «Дозволяю локальне встановлення» (обраний варіант у формі уточнення).
+
+## Повідомлення асистента 4 — baseline і audit
+
+Повний локальний k6 baseline завершено: 5 повторів × 1/5/10 VU × 2 хв; 15 запусків, 0 failed requests і 0 failed checks. На 10 VU медіанний p95 становив: register 436.572 ms, login 763.919 ms, list 304.660 ms, create 88.995 ms, complete 38.534 ms, delete 45.572 ms.
+
+Lighthouse виміряв стартову сторінку й snapshot звичок на mobile/desktop. Mobile старт: Performance 1.00, FCP/LCP/Speed Index 842 ms. Desktop старт: Performance 1.00, FCP/LCP 234 ms, Speed Index 342 ms. Знайдено контраст, label-name mismatch, meta description, cache/render-blocking/favicon findings.
+
+SQLite analysis показав owner/nickname indexes та план lookup; список uses temp B-tree для сортування, але локальний 250-sample SELECT microbenchmark не виділяє SQL як домінуючу проблему. CPU profile при 5 VU показав `scryptSync` як найбільшу активну hot function (20249 hit counts), SQLite `run` — 2976.
+
+Створено `docs/tests/001-performance-report.md` і `docs/audits/lab5-audit.md`. Модуль не вибираю і ADR не створюю. Для наступного кроку надаю власнику кандидата й доказ; власник має назвати рівно один модуль та причини.
