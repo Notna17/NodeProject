@@ -150,7 +150,7 @@ function renderHabits() {
       complete.type = 'button';
       complete.className = 'button button-complete';
       complete.textContent = 'Виконано ✓';
-      complete.setAttribute('aria-label', `Позначити звичку «${habit.name}» виконаною`);
+      complete.setAttribute('aria-label', `Виконано ✓: позначити звичку «${habit.name}»`);
       complete.disabled = busy || listOutdated;
       complete.addEventListener('click', () =>
         mutateHabit(() => api.completeHabit(habit.id), 'Звичку виконано.'),

@@ -1,7 +1,7 @@
 # Аудит лабораторної №5
 
 - Дата: 2026-12-19.
-- Статус: baseline виміряно; рішення про модуль ще не прийнято власником; екстракція й порівняння до/після не виконані.
+- Статус: baseline і post-extraction порівняння виконані; auth не покращив bottleneck у поточному implementation, frontend Lighthouse rerun пройшов; Lab 5 не завершена до pending DoD/remaining commits.
 - Джерело вимірів: `docs/tests/001-performance-report.md`.
 
 ## Виконано
@@ -37,3 +37,11 @@
 ## Наступна дія
 
 Не змінювати архітектуру самостійно. Власник переглядає evidence і називає один модуль плюс причини; потім створюється ADR і один внутрішній пакет із DI/типізованим контрактом.
+
+## Результат post-extraction порівняння
+
+Повторено ті самі 5×1/5/10 VU×2 хв у локальному середовищі з окремою SQLite. Failed requests/checks = 0. Медіанний p95 не покращився: при 10 VU register 436.572→523.773 ms (+20.0%), login 763.919→824.609 ms (+7.9%), list 304.660→340.151 ms (+11.6%). Висновок — `auth` package boundary не виправив botleneck у поточній реалізації; result is mixed/negative for performance, тому не заявляється покращення.
+
+## Фронтенд rerun
+
+Локальний Lighthouse rerun підтвердив Accessibility/Best Practices/SEO/Agentic Browsing 1.00 для старту й екрана звичок у mobile/desktop. Meta description, contrast і label-name findings усунено. CSS зменшено з 9779 до 7723 байт.

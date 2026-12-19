@@ -122,7 +122,7 @@ Out of scope: Нова бізнес-логіка, кілька бібліоте�
 
 Повний локальний k6 baseline завершено: 5 повторів × 1/5/10 VU × 2 хв; 15 запусків, 0 failed requests і 0 failed checks. На 10 VU медіанний p95 становив: register 436.572 ms, login 763.919 ms, list 304.660 ms, create 88.995 ms, complete 38.534 ms, delete 45.572 ms.
 
-Lighthouse виміряв стартову сторінку й snapshot звичок на mobile/desktop. Mobile старт: Performance 1.00, FCP/LCP/Speed Index 842 ms. Desktop старт: Performance 1.00, FCP/LCP 234 ms, Speed Index 342 ms. Знайдено контраст, label-name mismatch, meta description, cache/render-blocking/favicon findings.
+Lighthouse виміряв стартову сторінку й snapshot звичок на mobile/desktop. Mobile старт: Performance 1.00, FCP/LCP/Speed Index 842 ms. Desktop старт: Performance 1.00, FCP/LCP 234 ms, Speed Index 342 ms. Знайдено контраст, label-name mismatch, мета опис, cache/render-blocking/favicon findings.
 
 SQLite analysis показав owner/nickname indexes та план lookup; список uses temp B-tree для сортування, але локальний 250-sample SELECT microbenchmark не виділяє SQL як домінуючу проблему. CPU profile при 5 VU показав `scryptSync` як найбільшу активну hot function (20249 hit counts), SQLite `run` — 2976.
 
@@ -147,3 +147,9 @@ SQLite analysis показав owner/nickname indexes та план lookup; сп
 ## Повідомлення асистента 6
 
 Виправлено контраст для topbar, intro, card heading, muted text, placeholder/hints, privacy, dashboard stamp/count, empty state, habit details, add-panel text і footer. Додано HTML meta description і inline SVG favicon, щоб усунути відсутність favicon. Створено мінімізований `src/frontend/ui/styles.min.css`; server mapping у `/styles.css` тепер віддає цю версію. Розмір CSS зменшено з 9779 до 7723 байт; повний Lighthouse перезапуск для підтвердження фіксів очікується після поточного прогону. Build і 22/22 тести пройшли.
+
+## Повідомлення асистента 7 — post-extraction і Lighthouse rerun
+
+Повторено повний k6 baseline після auth extraction у тих самих 5×1/5/10 VU×2 хв і temp SQLite. Failed requests/checks = 0. При 10 VU medians p95: register 436.572→523.773 ms (+20.0%), login 763.919→824.609 ms (+7.9%), list 304.660→340.151 ms (+11.6%), throughput 23.726→22.815 req/s. Поточне package boundary не покращило bottleneck; report позначає результат як змішаний/негативний, а не success.
+
+Після контрастних/CSS/meta fixes фінальний Lighthouse rerun показав Accessibility/Best Practices/SEO/Agentic Browsing 1.00 для mobile/desktop і обох екранів. Meta, favicon, contrast і label-name findings усунено. CSS зменшено з 9779 до 7723 байт.

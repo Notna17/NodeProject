@@ -93,3 +93,24 @@ SQLite показує коректні індекси для основних ow
 - `register` logic — 96; `authenticate` — 16; Pino JSON/logging — 17+18.
 
 CPU profile підтверджує, що найбільш ймовірний bottleneck — парольна crypto у auth (`scryptSync`) та пов’язаний register/login flow, а не SQLite/index lookup.
+
+## Порівняння після винесення auth
+
+Пост-прогін: 5 повторів × 1/5/10 VU × 2 хв у `.local/lab5/k6/baseline-1797712918425/`; жодних failed requests/checks.
+
+|  VU |           auth register p95 |              auth login p95 |             habits list p95 |                 create p95 | throughput baseline→post |
+| --: | --------------------------: | --------------------------: | --------------------------: | -------------------------: | -----------------------: |
+|   1 |   84.766→99.149 ms (+17.0%) |   49.131→63.717 ms (+29.7%) |     1.808→2.386 ms (+31.9%) |     6.203→6.646 ms (+7.1%) |        3.270→3.256 req/s |
+|   5 | 236.294→274.502 ms (+16.2%) | 354.966→402.119 ms (+13.3%) | 122.000→136.673 ms (+12.0%) |  61.994→69.138 ms (+11.5%) |      13.897→13.644 req/s |
+|  10 | 436.572→523.773 ms (+20.0%) |  763.919→824.609 ms (+7.9%) | 304.660→340.151 ms (+11.6%) | 88.995→105.700 ms (+18.8%) |      23.726→22.815 req/s |
+
+Висновок для bottleneck: auth-виклик не прискорився. На цільових 10 VU register і login p95 зросли відповідно на 20.0% і 7.9%; інші endpoints теж дещо гірші. Через це перевірка не підтверджує покращення bottleneck від package boundary; у поточній реалізації винос auth не є performance fix і регресій не можна приховати.
+
+## Lighthouse після виправлення
+
+Повторний run: `.local/lab5/lighthouse/run-1797714877710/`.
+
+- Mobile/desktop старт: Performance 1.00 або 1.00; FCP/LCP mobile 795 мс; desktop 220 мс.
+- Екран звичок: Accessibility/Best Practices/SEO/Agentic Browsing усі 1.00 у mobile і desktop; колишні color-contrast і label-content-name-mismatch findings зникли.
+- Meta description тепер покриває baseline SEO finding; favicon відсутність усунута.
+- CSS було зменшено з 9779 до 7723 байт; остаточний rerun підтвердив відсутність console/meta/contrast findings на звичковому snapshot.
