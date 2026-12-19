@@ -202,6 +202,7 @@ Out of scope: Нова бізнес-логіка, кілька бібліоте�
 - `b84ac0a58e1548e87da62a40c78f43e729a7e0a2` — `fix: improve frontend Lighthouse findings`
 - `f76c9ae8bb7d79e6fe908e98ef6ae1cb52a42b30` — `docs: record auth post-run and Lighthouse verification`
 - `70bb984d65e673540c92ef7d073112ca2fc22ec9` — `docs: repair Lab 5 journal and audit`
+- `59c27e2b94b85a29b805ec5222cade3a982ed3a2` — `docs: restore exact Lab 5 transcript references`
 
 Джерело точних комітів: `git log --format='%H %s%n%b'`. Проміжні репліки, яких немає в доступному текстовому transcript-файлі, позначено як недоступні замість вигаданого відновлення.
 
