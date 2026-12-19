@@ -2,7 +2,7 @@ import Fastify, { FastifyRequest } from 'fastify';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { authenticate } from '../auth';
+import { authService } from '@dailyhabit/auth';
 import { createHabit, listHabits, login, register, today } from '../logic';
 import { AppError, RequestContext, Store } from '../logic/types';
 
@@ -58,23 +58,25 @@ export function createServer(store: Store) {
   app.post('/api/login', (request) => ({ token: login(context(request), body(request)) }));
   app.get('/api/habits', (request) => {
     const ctx = context(request);
-    return { habits: listHabits(ctx, authenticate(ctx, request.headers.authorization)) };
+    return {
+      habits: listHabits(ctx, authService.authenticate(ctx, request.headers.authorization)),
+    };
   });
   app.post('/api/habits', (request, reply) => {
     const ctx = context(request);
-    createHabit(ctx, authenticate(ctx, request.headers.authorization), body(request));
+    createHabit(ctx, authService.authenticate(ctx, request.headers.authorization), body(request));
     return reply.code(201).send({});
   });
   app.post('/api/habits/:id/complete', (request) => {
     const ctx = context(request);
-    const user = authenticate(ctx, request.headers.authorization);
+    const user = authService.authenticate(ctx, request.headers.authorization);
     if (!ctx.store.completeHabit(ctx, user.id, id(request), today(user)))
       throw new AppError(404, 'Звичку не знайдено або вже виконано.');
     return {};
   });
   app.delete('/api/habits/:id', (request, reply) => {
     const ctx = context(request);
-    const user = authenticate(ctx, request.headers.authorization);
+    const user = authService.authenticate(ctx, request.headers.authorization);
     if (!ctx.store.deleteHabit(ctx, user.id, id(request)))
       throw new AppError(404, 'Звичку не знайдено.');
     return reply.code(204).send();

@@ -71,7 +71,7 @@ DailyHabit — веб-застосунок для щоденного трекі�
 ### BackEnd
 
 - `api-server`: приймає HTTP-запити від фронтенду, передає JSON-результати та стандартні HTTP-статуси.
-- `auth`: перевіряє пароль через `scrypt` з `node:crypto`, видає безстановий підписаний in-memory token після успішного входу або реєстрації й перевіряє його підпис для захищених сценаріїв; невідомий nickname та неправильний пароль мають однакову помилку входу.
+- `auth`: окремий internal workspace package `@dailyhabit/auth`; перевіряє пароль через `scrypt` з `node:crypto`, видає підписаний in-memory token і перевіряє bearer-токен. Публічний контракт типізований; реалізація створюється factory/DI, без зміни HTTP behavior; невідомий nickname та неправильний пароль мають однакову помилку входу.
 - `sqlite`: єдиний модуль, який читає й змінює базу даних; зберігає користувачів і звички між перезапусками сервера. Методи приймають request logging context і пишуть operation-level debug logs через request-scoped logger без параметрів SQL.
 - `logic`: перевіряє IANA timezone через доступний runtime API, обчислює поточну дату користувача, динамічний стан звички та створює нові сутності в узгоджених межах.
 
@@ -186,7 +186,8 @@ k6 виконує контрольований flow з усіма API-запит
 - `src/frontend/ui/` містить модуль `ui`.
 - `src/frontend/api-client/` містить модуль `api-client`.
 - `src/backend/api-server/` містить модуль `api-server`.
-- `src/backend/auth/` містить модуль `auth`.
+- `packages/auth/` містить internal package `@dailyhabit/auth` з typed public contract і factory/DI.
+- `src/backend/auth/` містить сумісний facade для існуючих імпортів і тестів.
 - `src/backend/sqlite/` містить модуль `sqlite`.
 - `src/backend/logic/` містить модуль `logic`.
 

@@ -34,6 +34,7 @@ DailyHabit — веб-застосунок для щоденного трекі�
 - `standarts/` — стандарти, шаблони та DoD лабораторної.
 - `ai/` — окремий дослівний журнал для кожної лабораторної.
 - `src/frontend/` і `src/backend/` — модулі frontend, HTTP, авторизації, логіки та SQLite.
+- `packages/auth/` — internal `@dailyhabit/auth` package з typed contract і DI factory; `src/backend/auth/` — сумісний facade.
 
 ## Встановлення
 

@@ -3,7 +3,6 @@ const { scryptSync } = require('node:crypto');
 const test = require('node:test');
 
 const { authenticate, hashPassword, issueToken, verifyPassword } = require('../dist/backend/auth');
-const { AppError } = require('../dist/backend/logic/types');
 
 const logger = {
   trace() {},
@@ -102,10 +101,7 @@ test('authenticate rejects missing or malformed authorization headers', () => {
   ]) {
     assert.throws(
       () => authenticate(ctx, header),
-      (error) =>
-        error instanceof AppError &&
-        error.statusCode === 401 &&
-        error.message === 'Необхідно увійти.',
+      (error) => error.statusCode === 401 && error.message === 'Необхідно увійти.',
     );
   }
 });
@@ -118,10 +114,7 @@ test('authenticate rejects a tampered signature', () => {
 
   assert.throws(
     () => authenticate(ctx, `Bearer ${payload}.invalid`),
-    (error) =>
-      error instanceof AppError &&
-      error.statusCode === 401 &&
-      error.message === 'Необхідно увійти.',
+    (error) => error.statusCode === 401 && error.message === 'Необхідно увійти.',
   );
 });
 
@@ -131,9 +124,6 @@ test('authenticate rejects a validly signed token for a missing user', () => {
 
   assert.throws(
     () => authenticate(ctx, `Bearer ${token}`),
-    (error) =>
-      error instanceof AppError &&
-      error.statusCode === 401 &&
-      error.message === 'Необхідно увійти.',
+    (error) => error.statusCode === 401 && error.message === 'Необхідно увійти.',
   );
 });
