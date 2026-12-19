@@ -46,7 +46,7 @@ export function createServer(store: Store) {
   );
   const assets = [
     ['/', 'src/frontend/ui/index.html', 'text/html; charset=utf-8'],
-    ['/styles.css', 'src/frontend/ui/styles.css', 'text/css; charset=utf-8'],
+    ['/styles.css', 'src/frontend/ui/styles.min.css', 'text/css; charset=utf-8'],
     ['/app.js', 'src/frontend/ui/app.js', 'text/javascript; charset=utf-8'],
     ['/client.js', 'src/frontend/api-client/client.js', 'text/javascript; charset=utf-8'],
   ];

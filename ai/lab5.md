@@ -139,3 +139,11 @@ SQLite analysis показав owner/nickname indexes та план lookup; сп
 ## Повідомлення асистента 5 — ADR і екстракція auth
 
 Власник обрав `auth` для винесення. Причина — цей модуль найбільше сповільнює register/login у p95/p99, підтверджено scryptSync у CPU profile, і він уже має якісне мутаційне покриття. Створено ADR-010 й internal workspace package `packages/auth/` з typed `AuthService`, `AuthDependencies` і factory `createAuthService(dependencies)`. Logic та API server тепер викликають auth package service. `src/backend/auth/` залишено сумісним facade для наявних тестів. Build і всі 22 тести пройшли після екстракції.
+
+## Повідомлення користувача 8
+
+Поки прогін триває, виправи контраст текстових елементів, мета опис, та зменши CSS.
+
+## Повідомлення асистента 6
+
+Виправлено контраст для topbar, intro, card heading, muted text, placeholder/hints, privacy, dashboard stamp/count, empty state, habit details, add-panel text і footer. Додано HTML meta description і inline SVG favicon, щоб усунути відсутність favicon. Створено мінімізований `src/frontend/ui/styles.min.css`; server mapping у `/styles.css` тепер віддає цю версію. Розмір CSS зменшено з 9779 до 7723 байт; повний Lighthouse перезапуск для підтвердження фіксів очікується після поточного прогону. Build і 22/22 тести пройшли.
