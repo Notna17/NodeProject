@@ -71,7 +71,7 @@ DailyHabit — веб-застосунок для щоденного трекі�
 ### BackEnd
 
 - `api-server`: приймає HTTP-запити від фронтенду, передає JSON-результати та стандартні HTTP-статуси.
-- `auth`: перевіряє пароль через `scrypt` з `node:crypto`, видає безстановий підписаний in-memory token після успішного входу або реєстрації й перевіряє його підпис для захищених сценаріїв; невідомий nickname та неправильний пароль мають однакову помилку входу.
+- `auth`: окремий internal workspace package `@dailyhabit/auth`; перевіряє пароль через `scrypt` з `node:crypto`, видає підписаний in-memory token і перевіряє bearer-токен. Публічний контракт типізований; реалізація створюється factory/DI, без зміни HTTP behavior; невідомий nickname та неправильний пароль мають однакову помилку входу.
 - `sqlite`: єдиний модуль, який читає й змінює базу даних; зберігає користувачів і звички між перезапусками сервера. Методи приймають request logging context і пишуть operation-level debug logs через request-scoped logger без параметрів SQL.
 - `logic`: перевіряє IANA timezone через доступний runtime API, обчислює поточну дату користувача, динамічний стан звички та створює нові сутності в узгоджених межах.
 
@@ -152,6 +152,14 @@ API використовує JSON і стандартні HTTP-коди там, 
 - Застосунок має запускатися в публічному Render Web Service, слухати `PORT` і приймати з'єднання на мережевому інтерфейсі, доступному Render load balancer.
 - Продуктовий SQLite файл на безкоштовному Render не має гарантії збереження між restart, spin-down і redeploy; це обмеження лабораторної, не загальна гарантія persistence продукту.
 
+## Сценарії перевірки продуктивності
+
+Це відтворювані лабораторні виміри, а не production SLO. Прогони виконуються локально на тимчасовій SQLite; production не навантажується. Lighthouse перевіряє стартову сторінку та автентифікований список звичок у mobile/desktop конфігураціях. Для snapshot звичок Lighthouse надає accessibility/SEO та інші застосовні аудити; навігаційні performance metrics для нього не трактуються як нуль.
+
+k6 виконує контрольований flow з усіма API-запитами frontend: register, login, список звичок, create, complete і delete; метрики фіксуються окремо для запитів. Погоджене навантаження — 1/5/10 VU по 2 хв на рівень, п’ять повторів з однаковою конфігурацією й окремою тимчасовою SQLite на повтор. Профілювання CPU Node.js виконується на тому самому flow; SQL аналіз включає `EXPLAIN QUERY PLAN` та індекси.
+
+Звіт містить p50/p95/p99 затримки, throughput, помилки та розкид повторів. Абсолютних performance thresholds немає. Для порівняння після екстракції використовуються ті самі умови; головний критерій — нижча медіана p95 цільового API-запиту. Змішані показники документуються без твердження про однозначне покращення. Сирі виміри й профілі зберігаються локально поза Git.
+
 ## CI/CD і деплой
 
 - GitHub Actions перевіряє pull requests до `main`: Conventional Commits для кожного commit, `npm run format:check`, `npm run build` і `npm test`. Усі ці checks є blocking; Stryker не запускається у CI.
@@ -178,7 +186,8 @@ API використовує JSON і стандартні HTTP-коди там, 
 - `src/frontend/ui/` містить модуль `ui`.
 - `src/frontend/api-client/` містить модуль `api-client`.
 - `src/backend/api-server/` містить модуль `api-server`.
-- `src/backend/auth/` містить модуль `auth`.
+- `packages/auth/` містить internal package `@dailyhabit/auth` з typed public contract і factory/DI.
+- `src/backend/auth/` містить сумісний facade для існуючих імпортів і тестів.
 - `src/backend/sqlite/` містить модуль `sqlite`.
 - `src/backend/logic/` містить модуль `logic`.
 

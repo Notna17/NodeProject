@@ -84,7 +84,7 @@ h1:focus-visible {
 }
 .topbar-note {
   margin-left: auto;
-  color: #79867a;
+  color: #526457;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -109,7 +109,7 @@ main {
 }
 .eyebrow,
 .section-number {
-  color: #5b785c;
+  color: #40553f;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.16em;
@@ -145,7 +145,7 @@ h1 em {
 }
 .intro-copy {
   max-width: 420px;
-  color: #6f7c70;
+  color: #526457;
   font-size: 17px;
   line-height: 1.8;
 }
@@ -155,7 +155,7 @@ h1 em {
   display: flex;
   align-items: center;
   gap: 15px;
-  color: #8ca07f;
+  color: #526957;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.14em;
@@ -181,7 +181,7 @@ h1 em {
   align-items: center;
   gap: 10px;
   margin-bottom: 27px;
-  color: #789078;
+  color: #526857;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.14em;
@@ -204,7 +204,7 @@ h1 em {
   letter-spacing: -0.045em;
 }
 .muted {
-  color: #748075;
+  color: #59685e;
 }
 .auth-card > .muted {
   font-size: 14px;
@@ -223,7 +223,7 @@ h1 em {
   padding: 11px;
   border: 0;
   border-radius: 7px;
-  color: #667568;
+  color: #526457;
   background: transparent;
   font-size: 13px;
   font-weight: 700;
@@ -250,11 +250,11 @@ input {
   background: #fcfdfb;
 }
 input::placeholder {
-  color: #98a399;
+  color: #657565;
 }
 .field-hint {
   margin: 7px 0 0;
-  color: #6e7c70;
+  color: #526457;
   font-size: 12px;
   line-height: 1.5;
 }
@@ -304,7 +304,7 @@ input::placeholder {
 }
 .privacy-note {
   margin: 22px 0 0;
-  color: #77877a;
+  color: #526457;
   font-size: 11px;
   line-height: 1.5;
   text-align: center;
@@ -343,7 +343,7 @@ input::placeholder {
   font-size: 15px;
 }
 .dashboard-stamp {
-  color: #9bab98;
+  color: #526457;
   font-size: 10px;
   font-weight: 800;
   line-height: 1.6;
@@ -379,7 +379,7 @@ input::placeholder {
 .count-badge {
   padding: 7px 10px;
   border-radius: 20px;
-  color: #5e795e;
+  color: #40553f;
   background: #f0f5eb;
   font-size: 11px;
   font-weight: 700;
@@ -387,7 +387,7 @@ input::placeholder {
 }
 .empty-state {
   padding: 46px 10px 25px;
-  color: #788579;
+  color: #59685d;
   text-align: center;
   font-size: 14px;
   line-height: 1.6;
@@ -449,7 +449,7 @@ input::placeholder {
 }
 .habit-details p {
   margin: 0;
-  color: #718074;
+  color: #59685d;
   font-size: 12px;
 }
 .habit-actions {
@@ -498,7 +498,7 @@ input::placeholder {
   font-size: 25px;
 }
 .add-panel > p {
-  color: #647765;
+  color: #526557;
   font-size: 13px;
   line-height: 1.65;
 }
@@ -512,7 +512,7 @@ footer {
   gap: 20px;
   padding: 25px 0;
   border-top: 1px solid #dfe5da;
-  color: #89978a;
+  color: #58685d;
   font-size: 9px;
   font-weight: 750;
   letter-spacing: 0.12em;

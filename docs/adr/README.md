@@ -10,3 +10,4 @@ ADR-записи створюються лише за прямою вказів�
 - [ADR-007: Робота з базою даних без ORM](adr-007-without-orm.md)
 - [ADR-008: E2E-тестування без браузерної залежності](adr-008-e2e-testing-without-browser-dependency.md)
 - [ADR-009: Використання сервісу для деплою](adr-009-managed-service-for-deployments.md)
+- [ADR-010: Винесення auth-модуля в окремий package/module](adr-010-extract-auth-module.md)

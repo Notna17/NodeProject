@@ -1,5 +1,5 @@
 import { AppError, RequestContext, User } from './types';
-import { hashPassword, issueToken, verifyPassword } from '../auth';
+import { authService } from '@dailyhabit/auth';
 
 type JsonBody = Record<string, unknown>;
 
@@ -25,19 +25,24 @@ export function register(context: RequestContext, body: JsonBody): string {
   } catch {
     throw new AppError(400, 'Некоректне поле timezone.');
   }
-  if (context.store.findUser(context, nickname)) throw new AppError(409, 'Nickname уже зайнятий.');
-  const user = context.store.createUser(context, nickname, hashPassword(pass), timezone);
+  if (context.store.findUser(context, nickname)) throw new AppError(409, 'Nickname вже зайнятий.');
+  const user = context.store.createUser(
+    context,
+    nickname,
+    authService.hashPassword(pass),
+    timezone,
+  );
   context.log.info('Користувача зареєстровано');
-  return issueToken(user);
+  return authService.issueToken(user);
 }
 
 export function login(context: RequestContext, body: JsonBody): string {
   const nickname = value(body.nickname, 'nickname', 40);
   const pass = password(body.password);
   const user = context.store.findUser(context, nickname);
-  if (!user || !verifyPassword(pass, user.password_hash))
+  if (!user || !authService.verifyPassword(pass, user.password_hash))
     throw new AppError(401, 'Невірний nickname або пароль.');
-  return issueToken(user);
+  return authService.issueToken(user);
 }
 
 export function today(user: User): string {

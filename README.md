@@ -34,6 +34,7 @@ DailyHabit — веб-застосунок для щоденного трекі�
 - `standarts/` — стандарти, шаблони та DoD лабораторної.
 - `ai/` — окремий дослівний журнал для кожної лабораторної.
 - `src/frontend/` і `src/backend/` — модулі frontend, HTTP, авторизації, логіки та SQLite.
+- `packages/auth/` — internal `@dailyhabit/auth` package з typed contract і DI factory; `src/backend/auth/` — сумісний facade.
 
 ## Встановлення
 
@@ -70,6 +71,19 @@ npm run db:seed:staging
 - `npm run db:init` збирає проєкт і створює SQLite-файл без таблиць.
 - `npm run db:migrate` створює відсутні таблиці; `npm run db:indexes` окремо створює індекси. Обидві операції idempotent; спершу виконайте `npm run build` і `npm run db:init`.
 - `npm run db:seed:staging` додає випадкові тестові дані лише з `DEPLOY_ENV=staging`; команда відхиляється в інших режимах і використовується тільки на тимчасовій staging DB.
+
+## Performance-перевірки (Lab 5)
+
+Виміри виконуються лише локально на тимчасовій SQLite; скрипти самі запускають застосунок на `127.0.0.1` і ніколи не звертаються до production. Lighthouse та Puppeteer Core зафіксовані в `package-lock.json`. На Linux x64 встановіть pinned k6 у виключений з Git каталог командою `npm run perf:install-k6` (скрипт перевіряє офіційний SHA-256). Chromium for Testing встановлюється так: `npm exec -- browsers install chrome@159.0.8154.112 --path .local/chrome`.
+
+- `npm run perf:lighthouse` збирає застосунок, вимірює стартовий екран і авторизований список звичок на mobile та desktop. HTML/JSON звіти зберігаються у `.local/lab5/lighthouse/`; для snapshot екрана звичок Lighthouse не надає навігаційні performance metrics, тож вони позначаються як недоступні, а не як нуль.
+- `npm run perf:k6` виконує п’ять повторів рівнів 1/5/10 VU по 2 хв на рівень; кожна ітерація створює унікального тестового користувача, виконує login, list, create, complete і delete та має 2-секундну паузу. Кожен повтор має новий сервер і тимчасову SQLite. Результати p50/p95/p99, rates та raw logs лежать у `.local/lab5/k6/`.
+- `npm run perf:profile` виконує той самий flow при 5 VU протягом 2 хв та зберігає Node.js CPU profile у `.local/lab5/k6/`.
+- `npm run perf:db -- <path-to-sqlite>` аналізує тимчасову БД з k6-прогону: індекси, `EXPLAIN QUERY PLAN` та 250 повторів часу SELECT; це локальна SQL microbenchmark, не HTTP latency.
+- `npm run perf:summarize -- <k6-run-directory>` агрегує збережені summary за кожним VU та повтором, включно з p50/p95/p99 і розкидом.
+- Для перевірки harness без baseline: `PERF_REPETITIONS=1 PERF_VUS=1 PERF_DURATION=10s npm run perf:k6`. Скорочений smoke-run не є baseline і не входить до звіту.
+
+Сирі DB, profiles і Lighthouse reports залишаються в ігнорованому `.local/`; у Git комітяться лише зведені виміри й звіти. Абсолютних performance thresholds немає: порівнюється медіанний p95 того самого API fetch до/після екстракції.
 
 ## CI/CD і Render deployment
 

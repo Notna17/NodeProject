@@ -2,6 +2,9 @@
   "name": "daily-habit",
   "version": "0.1.0",
   "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
   "description": "DailyHabit — веб-застосунок для трекінгу щоденних звичок",
   "engines": {
     "node": ">=26.15.0 <27"
@@ -16,6 +19,12 @@
     "test:coverage": "npm run build && node --test --experimental-test-coverage test/auth.test.js test/logic.test.js",
     "test:mutation": "stryker run stryker.conf.json",
     "test:all": "npm run build && npm test && npm run test:mutation",
+    "perf:lighthouse": "npm run build && node scripts/performance/lighthouse-flow.mjs",
+    "perf:k6": "npm run build && node scripts/performance/run-k6.mjs",
+    "perf:profile": "npm run build && node scripts/performance/run-k6.mjs --profile",
+    "perf:install-k6": "bash scripts/performance/install-k6.sh",
+    "perf:db": "node scripts/performance/analyze-db.mjs",
+    "perf:summarize": "node scripts/performance/summarize-k6.mjs",
     "build": "tsc -p tsconfig.json",
     "db:init": "npm run build && node dist/backend/sqlite/init.js",
     "db:migrate": "node dist/backend/sqlite/migrate.js",
@@ -27,10 +36,13 @@
   "devDependencies": {
     "@commitlint/cli": "^19.8.1",
     "@commitlint/config-conventional": "^19.8.1",
+    "@puppeteer/browsers": "3.3.3",
     "@stryker-mutator/core": "^10.1.1",
     "@types/node": "^26.6.12",
     "husky": "^9.1.7",
+    "lighthouse": "13.9.1",
     "prettier": "^3.6.2",
+    "puppeteer-core": "26.3.0",
     "typescript": "^5.9.3"
   },
   "dependencies": {
