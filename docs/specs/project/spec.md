@@ -2,8 +2,8 @@
 
 ## Статус
 
-- Версія: 1.2
-- Дата: 2026-12-15
+- Версія: 1.3
+- Дата: 2026-12-17
 - Тип: узгоджений functional/architecture specification
 - Стандарт: `standarts/spec-standard.md`
 
@@ -57,7 +57,7 @@ DailyHabit — веб-застосунок для щоденного трекі�
 
 - Таблиця `users`: `id INTEGER PRIMARY KEY`, `nickname TEXT NOT NULL UNIQUE`, `password_hash TEXT NOT NULL`, `timezone TEXT NOT NULL DEFAULT 'UTC'`.
 - Таблиця `habits`: `id INTEGER PRIMARY KEY`, `user_id INTEGER NOT NULL REFERENCES users(id)`, `name TEXT NOT NULL`, `last_completion TEXT` у форматі `YYYY-MM-DD` або `NULL`. Індекс `habits_user_id` підтримує вибірки за власником.
-- Файл створюється окремо; при старті сервера створюються відсутні таблиці й індекс та вмикається `foreign_keys`. Відсутній файл зупиняє запуск. `DATABASE_PATH` задає базовий шлях, до якого додається хеш поточної Git-гілки.
+- `DATABASE_PATH` задає базовий шлях, до якого додається хеш `DATABASE_BRANCH`, Render branch, GitHub branch або локальної Git-гілки (у такому порядку). Під час старту застосунок створює відсутній SQLite-файл, окремо виконує idempotent schema migrations та створення індексів, вмикає `foreign_keys`, а тоді відкриває HTTP listener. Будь-яка помилка підготовки БД зупиняє startup до приймання трафіку. Команди `db:migrate` та `db:indexes` можуть виконуватися незалежно як окремі pipeline кроки.
 - Запити користувачів: пошук за nickname або ID і вставка користувача. Запити звичок: очищення майбутніх дат і впорядкована вибірка за власником, вставка, атомарне позначення виконання та видалення за ID і власником. Значення передаються параметрами через власний SQL tag; ORM немає.
 - Node.js 26.15.0, `node:sqlite` і Fastify застосовуються для runtime, зберігання та HTTP відповідно. `RequestContext` передає залежності й request-логер з унікальним ID; глобальний обробник повертає JSON-помилки.
 
@@ -138,16 +138,29 @@ API використовує JSON і стандартні HTTP-коди там, 
 
 - `POST /api/register` приймає `nickname`, `password`, `timezone`; `POST /api/login` — `nickname`, `password`. Успішна відповідь містить `token`.
 - `GET /api/habits` повертає `habits`; `POST /api/habits` створює звичку за `name`; `POST /api/habits/:id/complete` позначає виконання; `DELETE /api/habits/:id` видаляє звичку. Захищені запити передають `Authorization: Bearer <token>`.
+- Публічний `GET /version` повертає raw plain-text повний SHA фактично задеплоєного commit; на Render значення береться з `RENDER_GIT_COMMIT`.
 - Помилки повертаються як JSON з полем `message`. Незнайдений маршрут повертає 404; непередбачена серверна помилка не розкриває деталей клієнту.
 
 ## Нефункціональні вимоги
 
-- SQLite має зберігати користувачів і звички після перезапуску сервера.
+- SQLite має зберігати користувачів і звички після перезапуску сервера, якщо середовище надає persistent storage; Render Free лабораторного production є задокументованим винятком через відсутність persistent disk.
 - Сесійні дані не мають зберігатися в SQLite.
 - Frontend виконується на JavaScript/HTML/CSS.
 - Backend виконується на TypeScript.
 - Часові перетворення мають коректно працювати з IANA timezone.
 - API не повинно дозволяти операції над чужими звичками.
+- Застосунок має запускатися в публічному Render Web Service, слухати `PORT` і приймати з'єднання на мережевому інтерфейсі, доступному Render load balancer.
+- Продуктовий SQLite файл на безкоштовному Render не має гарантії збереження між restart, spin-down і redeploy; це обмеження лабораторної, не загальна гарантія persistence продукту.
+
+## CI/CD і деплой
+
+- GitHub Actions перевіряє pull requests до `main`: Conventional Commits для кожного commit, `npm run format:check`, `npm run build` і `npm test`. Усі ці checks є blocking; Stryker не запускається у CI.
+- `main` приймає зміни лише через PR після успішних required checks; прямі push забороняються branch protection налаштуванням репозиторію.
+- Після merge workflow ізольовано перевіряє той самий SHA в тимчасовому staging на GitHub Actions runner: створення SQLite, schema migrations, indexes і випадковий seed виконуються окремими blocking кроками. Runner не має доступу до production SQLite чи до постійної staging БД.
+- Лише після успішного staging GitHub Actions запускає Render deploy hook для перевіреного SHA. Render auto-deploy вимкнений, SSH для production deploy не використовується, секрет hook зберігається в GitHub Actions Secrets.
+- Render Blue-Green deployment тримає поточну версію активною, доки новий інстанс не завершив startup migrations і не пройшов TCP readiness check; новий інстанс не отримує трафік до готовності.
+- Seed дозволений лише для ефемерної staging DB; production seed заборонений.
+- Вибір сервісного деплою замість деплою з ноутбука задокументовано в `docs/adr/adr-009-managed-service-for-deployments.md`.
 
 ## Acceptance criteria
 
@@ -157,6 +170,8 @@ API використовує JSON і стандартні HTTP-коди там, 
 - Logout очищає frontend-сесію.
 - Створення й видалення працюють лише в межах поточного користувача.
 - Виконання блокується повторно протягом поточної локальної дати.
+- `GET /version` публічно повертає raw plain-text повний SHA фактично задеплоєного commit.
+- У CI/CD production deployment відбувається лише після успіху required checks і staging; Render не маршрутизує production трафік на нову версію до її readiness.
 
 ## Розташування модулів у репозиторії
 

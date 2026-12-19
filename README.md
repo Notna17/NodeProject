@@ -39,7 +39,7 @@ DailyHabit — веб-застосунок для щоденного трекі�
 
 Потрібні Node.js 26.15.0 і Git. У корені репозиторію встановіть залежності командою `npm install`. Скопіюйте `.env.example` у `.env` і задайте `DATABASE_PATH` — базовий шлях до файлу БД. До назви файла автоматично додається хеш назви поточної Git-гілки, тому її робоча БД ізольована від БД інших гілок. Не зберігайте `.env` і файли БД у Git.
 
-Створіть файл бази окремою командою `npm run db:init`, після чого запустіть `npm start`. Сервер ініціалізує схему та foreign keys, але не створює відсутній файл при звичайному запуску. Адреса відображається в логах; за замовчуванням операційна система обирає вільний порт на `127.0.0.1`. Для фіксованого порту задайте `PORT` у `.env` або середовищі.
+`npm start` створює SQLite-файл за відсутності, виконує schema migrations та індекси, і лише потім відкриває HTTP listener. Для окремого локального створення файлу виконайте `npm run db:init`; ручні `npm run db:migrate` і `npm run db:indexes` відповідають окремим крокам pipeline. Адреса відображається в логах; локально сервер слухає `127.0.0.1`, а на Render — мережевий інтерфейс сервісу та заданий Render `PORT`.
 
 Для кожного smoke/test прогону, який використовує БД, задайте окремий `DATABASE_PATH` у тимчасовому каталозі та видаліть цей каталог після прогону. Робочі бази для розробки не видаляються. Змінні процесу мають пріоритет над `.env`.
 
@@ -55,6 +55,10 @@ npm run test:e2e
 npm run test:coverage
 npm run test:mutation
 npm run test:all
+npm run db:init
+npm run db:migrate
+npm run db:indexes
+npm run db:seed:staging
 ```
 
 - `npm run test:unit` збирає TypeScript і запускає unit-тести auth та прикладної логіки.
@@ -63,6 +67,26 @@ npm run test:all
 - `npm run test:coverage` запускає unit-тести з вбудованим Node coverage; auth-модуль має досягати щонайменше 90% рядкового покриття.
 - `npm run test:mutation` запускає відтворюваний Stryker-прогін для всього `src/backend/auth/index.ts` і створює сирий JSON-звіт у `reports/mutation/mutation.json`.
 - `npm run test:all` збирає свіжий `dist`, запускає всі звичайні тестові набори і потім Stryker-мутації. Тимчасові БД створюються та видаляються наборами тестів; raw reports і тимчасова `.stryker-tmp` директорія не комітяться.
+- `npm run db:init` збирає проєкт і створює SQLite-файл без таблиць.
+- `npm run db:migrate` створює відсутні таблиці; `npm run db:indexes` окремо створює індекси. Обидві операції idempotent; спершу виконайте `npm run build` і `npm run db:init`.
+- `npm run db:seed:staging` додає випадкові тестові дані лише з `DEPLOY_ENV=staging`; команда відхиляється в інших режимах і використовується тільки на тимчасовій staging DB.
+
+## CI/CD і Render deployment
+
+Workflow [CI/CD](.github/workflows/ci-cd.yml) запускає для PR до `main` commitlint для кожного commit, `npm run format:check`, перевірку Prettier для YAML-конфігурацій, `npm run build` і `npm test`. Це blocking required check; Stryker навмисно не запускається в CI. Щоб це правило застосовувалось у GitHub, у Settings → Branches/Rulesets налаштуйте для `main` обов'язковий PR, забороніть прямий push та вимагайте status check **CI and CD / Required checks**. Approval не потрібен; GitHub branch protection не можна зафіксувати самим workflow файлом.
+
+Після merge workflow запускає тимчасовий staging на GitHub Actions runner: виділена SQLite база, schema migrations, індекси й випадковий seed виконуються окремими blocking кроками. Runner не отримує production DB credentials чи доступ до неї. Після успіху workflow надсилає Render deploy hook із тим самим повним SHA, чекає поки `GET /version` покаже цей SHA та видаляє тимчасові файли.
+
+Для production:
+
+1. Створіть Render Blueprint із [render.yaml](render.yaml) та створіть публічний Free Web Service `dailyhabit` із гілки `main`. Auto-deploy має залишатися вимкненим, щоб production deploy не оминав staging gate у GitHub Actions.
+2. У Render Dashboard створіть Deploy Hook для сервісу.
+3. У GitHub Settings → Secrets and variables → Actions додайте secret `RENDER_DEPLOY_HOOK_URL` зі значенням hook URL і repository variable `RENDER_PRODUCTION_URL` з публічною URL сервісу без кінцевого `/`.
+4. Налаштуйте `main` branch protection згідно з інструкцією вище. Після merge workflow спершу перевіряє staging, потім deploy-ить pin-ений SHA через hook.
+
+Render виконує Blue-Green rollout із TCP readiness check: стара версія лишається активною, доки нова не слухає порт після migrations. Production `/version` повертає raw plain-text повний `RENDER_GIT_COMMIT`. Не додавайте hook URL чи інші секрети в Git, workflow output або `render.yaml`.
+
+Render Free не підтримує persistent disk, а його файлову систему очищено при restart, spin-down і redeploy. Тому production SQLite дані цієї навчальної конфігурації можуть бути втрачені; seed у production не запускається. Це прийняте обмеження лабораторної, не гарантія зберігання даних.
 
 ## Git commits
 

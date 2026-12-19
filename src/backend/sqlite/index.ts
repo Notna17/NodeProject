@@ -9,6 +9,42 @@ export function initializeDatabase(path: string): void {
   db.close();
 }
 
+export function migrateDatabase(path: string): void {
+  if (!existsSync(path))
+    throw new Error(`Файл бази відсутній: ${path}. Спершу виконайте ініціалізацію.`);
+  const db = new DatabaseSync(path, { enableForeignKeyConstraints: true });
+  try {
+    db.exec(`
+      PRAGMA foreign_keys = ON;
+      CREATE TABLE IF NOT EXISTS users (
+        id INTEGER PRIMARY KEY,
+        nickname TEXT NOT NULL UNIQUE,
+        password_hash TEXT NOT NULL,
+        timezone TEXT NOT NULL DEFAULT 'UTC'
+      );
+      CREATE TABLE IF NOT EXISTS habits (
+        id INTEGER PRIMARY KEY,
+        user_id INTEGER NOT NULL REFERENCES users(id),
+        name TEXT NOT NULL,
+        last_completion TEXT
+      );
+    `);
+  } finally {
+    db.close();
+  }
+}
+
+export function createIndexes(path: string): void {
+  if (!existsSync(path))
+    throw new Error(`Файл бази відсутній: ${path}. Спершу виконайте ініціалізацію.`);
+  const db = new DatabaseSync(path, { enableForeignKeyConstraints: true });
+  try {
+    db.exec('CREATE INDEX IF NOT EXISTS habits_user_id ON habits(user_id)');
+  } finally {
+    db.close();
+  }
+}
+
 export function openStore(path: string): Store & { close(): void } {
   if (!existsSync(path))
     throw new Error(`Файл бази відсутній: ${path}. Спершу виконайте ініціалізацію.`);
@@ -22,15 +58,6 @@ export function openStore(path: string): Store & { close(): void } {
     };
   };
   sql`PRAGMA foreign_keys = ON`.run();
-  sql`CREATE TABLE IF NOT EXISTS users (
-    id INTEGER PRIMARY KEY, nickname TEXT NOT NULL UNIQUE,
-    password_hash TEXT NOT NULL, timezone TEXT NOT NULL DEFAULT 'UTC'
-  )`.run();
-  sql`CREATE TABLE IF NOT EXISTS habits (
-    id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id),
-    name TEXT NOT NULL, last_completion TEXT
-  )`.run();
-  sql`CREATE INDEX IF NOT EXISTS habits_user_id ON habits(user_id)`.run();
   return {
     findUser: (context: RequestLogContext, nickname) => {
       context.log.debug('sqlite.users.findByNickname');

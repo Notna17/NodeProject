@@ -18,6 +18,9 @@
     "test:all": "npm run build && npm test && npm run test:mutation",
     "build": "tsc -p tsconfig.json",
     "db:init": "npm run build && node dist/backend/sqlite/init.js",
+    "db:migrate": "node dist/backend/sqlite/migrate.js",
+    "db:indexes": "node dist/backend/sqlite/indexes.js",
+    "db:seed:staging": "node scripts/seed-staging.cjs",
     "start": "node dist/index.js",
     "prepare": "husky"
   },

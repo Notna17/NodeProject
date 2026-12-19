@@ -41,6 +41,9 @@ export function createServer(store: Store) {
   app.setNotFoundHandler((_request, reply) =>
     reply.status(404).send({ message: 'Маршрут не знайдено.' }),
   );
+  app.get('/version', (_request, reply) =>
+    reply.type('text/plain; charset=utf-8').send(process.env.RENDER_GIT_COMMIT ?? 'unknown'),
+  );
   const assets = [
     ['/', 'src/frontend/ui/index.html', 'text/html; charset=utf-8'],
     ['/styles.css', 'src/frontend/ui/styles.css', 'text/css; charset=utf-8'],

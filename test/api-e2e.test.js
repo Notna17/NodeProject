@@ -5,12 +5,19 @@ const path = require('node:path');
 const test = require('node:test');
 
 const { createServer } = require('../dist/backend/api-server');
-const { initializeDatabase, openStore } = require('../dist/backend/sqlite');
+const {
+  createIndexes,
+  initializeDatabase,
+  migrateDatabase,
+  openStore,
+} = require('../dist/backend/sqlite');
 
 async function withTemporaryServer(t) {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'daily-habit-api-'));
   const databasePath = path.join(directory, 'test.sqlite');
   initializeDatabase(databasePath);
+  migrateDatabase(databasePath);
+  createIndexes(databasePath);
   const store = openStore(databasePath);
   const app = createServer(store);
 
@@ -165,4 +172,22 @@ test('login, auth errors and validation return project JSON contracts', async (t
     payload: { nickname: 'eve', password: 'secret', timezone: 'Mars/Base' },
   });
   assert.equal(invalidTimezone.statusCode, 400);
+});
+
+test('GET /version returns the deployed full commit SHA as plain text', async (t) => {
+  const previousSha = process.env.RENDER_GIT_COMMIT;
+  const deployedSha = 'a'.repeat(40);
+  process.env.RENDER_GIT_COMMIT = deployedSha;
+  const app = await withTemporaryServer(t);
+
+  try {
+    const response = await app.inject({ method: 'GET', url: '/version' });
+
+    assert.equal(response.statusCode, 200);
+    assert.match(response.headers['content-type'], /^text\/plain; charset=utf-8/);
+    assert.equal(response.body, deployedSha);
+  } finally {
+    if (previousSha === undefined) delete process.env.RENDER_GIT_COMMIT;
+    else process.env.RENDER_GIT_COMMIT = previousSha;
+  }
 });
