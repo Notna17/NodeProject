@@ -4,7 +4,7 @@ services:
     runtime: node
     plan: free
     branch: main
-    buildCommand: npm ci && npm run build
+    buildCommand: npm ci --include=dev && npm run build
     startCommand: npm start
     autoDeploy: false
     envVars:
@@ -14,3 +14,7 @@ services:
         value: production
       - key: NODE_ENV
         value: production
+      - key: NODE_VERSION
+        value: 26.15.0
+      - key: RENDER
+        value: 'true'

@@ -3,10 +3,10 @@
 ## Статус документа
 
 - Версія: 1.0
-- Дата: 2026-12-17
+- Дата: 2026-12-19
 - Власник вимог: користувач
 - Статус: узгоджено для реалізації
-- Стан реалізації: локальна реалізація та перевірки пройшли; GitHub branch protection і Render deploy очікують зовнішнього налаштування.
+- Стан реалізації: локально реалізовано, PR #4 workflow успішно пройшов; PR у стані open на час перевірки, post-merge production деплой очікує merge і зовнішньої перевірки Render/GitHub.
 - Project spec: `docs/specs/project/spec.md`
 - Вихідний драфт: `docs/specs/labs/lab4-spec-draft.md`
 - DoD лабораторної: `standarts/dod/lab-dod.md`

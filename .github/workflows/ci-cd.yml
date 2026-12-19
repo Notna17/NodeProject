@@ -95,24 +95,25 @@ jobs:
       - name: Start staging application and verify readiness
         shell: bash
         run: |
-          mkdir -p "$(dirname "$DATABASE_PATH")"
-          node dist/index.js > "$RUNNER_TEMP/lab4-${GITHUB_RUN_ID}/server.log" 2>&1 &
-          echo "$!" > "$RUNNER_TEMP/lab4-${GITHUB_RUN_ID}/server.pid"
+          staging_dir="$GITHUB_WORKSPACE/.lab4-${GITHUB_RUN_ID}"
+          mkdir -p "$staging_dir"
+          node dist/index.js > "$staging_dir/server.log" 2>&1 &
+          echo "$!" > "$staging_dir/server.pid"
           for attempt in $(seq 1 60); do
-            if curl --fail --silent --show-error "http://127.0.0.1:${PORT}/version" > "$RUNNER_TEMP/lab4-${GITHUB_RUN_ID}/version.txt"; then
-              if grep -Fxq "$GITHUB_SHA" "$RUNNER_TEMP/lab4-${GITHUB_RUN_ID}/version.txt"; then
+            if curl --fail --silent --show-error "http://127.0.0.1:${PORT}/version" > "$staging_dir/version.txt"; then
+              if grep -Fxq "$GITHUB_SHA" "$staging_dir/version.txt"; then
                 echo "Staging app is ready for $GITHUB_SHA."
                 exit 0
               fi
             fi
-            if ! kill -0 "$(cat "$RUNNER_TEMP/lab4-${GITHUB_RUN_ID}/server.pid")" 2>/dev/null; then
-              cat "$RUNNER_TEMP/lab4-${GITHUB_RUN_ID}/server.log"
+            if ! kill -0 "$(cat "$staging_dir/server.pid")" 2>/dev/null; then
+              cat "$staging_dir/server.log"
               echo 'Staging app exited before becoming ready.' >&2
               exit 1
             fi
             sleep 2
           done
-          cat "$RUNNER_TEMP/lab4-${GITHUB_RUN_ID}/server.log"
+          cat "$staging_dir/server.log"
           echo 'Staging app did not become ready before timeout.' >&2
           exit 1
 
@@ -123,12 +124,12 @@ jobs:
         if: always()
         shell: bash
         run: |
-          pid_file="$RUNNER_TEMP/lab4-${GITHUB_RUN_ID}/server.pid"
+          staging_dir="$GITHUB_WORKSPACE/.lab4-${GITHUB_RUN_ID}"
+          pid_file="$staging_dir/server.pid"
           if [[ -f "$pid_file" ]]; then
             kill "$(cat "$pid_file")" 2>/dev/null || true
           fi
-          rm -rf "$RUNNER_TEMP/lab4-${GITHUB_RUN_ID}"
-          rm -rf "$GITHUB_WORKSPACE/.lab4-${GITHUB_RUN_ID}"
+          rm -rf "$staging_dir"
 
   deploy-production:
     name: Deploy production

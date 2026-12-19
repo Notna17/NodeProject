@@ -2,10 +2,19 @@
 
 ## Статус аудиту
 
-- Дата: 2026-12-17
-- Статус: локальна реалізація та перевірки пройшли; GitHub branch protection і фактичний Render deploy не перевірені через відсутність GitHub CLI/налаштованих Render secrets.
+- Дата: 2026-12-19
+- Статус: локальна реалізація та PR workflow перевірені; PR до `main` залишався відкритим станом на час перевірки, post-merge production деплой і cloud Blue-Green rollout не підтверджені фактичним production SHA.
 - Специфікація: `docs/specs/labs/lab4-spec.md`
 - Журнал: `ai/lab4.md`
+
+## Перевірка GitHub на 19.12.2026
+
+- Публічний репозиторій: `https://github.com/Notna17/NodeProject`.
+- PR #4 із гілки `lab4` у `main` має стан `open` і не змерджений станом на час перевірки.
+- GitHub Actions run `50415172287` для commit `b453fb5a884d349e40c7eb83874c6eabd7f8cbe0` завершився успішно з `conclusion: success` у події `pull_request`.
+- Попередній push run для commit `bed4f2cdd951a1faf6214a4e7b7c36d766ba639d` завершився невдачею через invalid workflow context `runner.temp`; цей workflow context виправлено у commit `b453fb5` і перевірено локально.
+- Hosted post-merge run у `main`, successful staging, production deploy hook та production `/version` не підтверджені, бо PR ще не змерджений у `main`.
+- Branch protection API недоступне без авторизованого GitHub доступу; фактичне налаштування rulesets/required status check не можна позначити як перевірене лише за публічною сторінкою.
 
 ## Реалізовано локально
 
